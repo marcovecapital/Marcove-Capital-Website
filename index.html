@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marcove Capital</title>
+    <meta
+      name="description"
+      content="Marcove Capital is a quantitative trading firm focused on prediction markets."
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f7f6f1;
+        color: #121212;
+        margin: 0;
+        padding: 0 3.6vw;
+        font:
+          12px "Courier New",
+          monospace;
+        letter-spacing: 0.045em;
+      }
+      header,
+      aside {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header {
+        height: clamp(76px, 11svh, 120px);
+        border-bottom: 2px solid;
+      }
+
+      i {
+        background: #123ef2;
+        width: 9px;
+        height: 9px;
+        display: inline-block;
+        margin-right: 9px;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      h1 {
+        font:
+          700 13.15vw/0.97 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.083em;
+        margin: 4.5svh 0 3svh -0.053em;
+        white-space: nowrap;
+      }
+      p {
+        font:
+          500 clamp(20px, 2.03vw, 39px)/1.15 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.035em;
+        margin: 0 0 5svh;
+        max-width: 24em;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+      }
+      figure {
+        position: relative;
+        flex: 1;
+        min-height: 220px;
+        margin: 0 0 clamp(20px, 3.5svh, 40px);
+      }
+      @media (max-width: 690px) {
+        body {
+          padding: 0 5vw;
+          font-size: 10px;
+        }
+        h1 {
+          font-size: 23.5vw;
+          white-space: normal;
+          line-height: 0.88;
+          margin: 6svh 0 4svh -0.05em;
+        }
+        p {
+          max-width: 18em;
+        }
+        header svg {
+          width: 49px;
+        }
+      }
+      .landing {
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+      }
+      .mission {
+        border-top: 2px solid;
+        padding: clamp(60px, 10svh, 155px) 0;
+      }
+      .mission h2 {
+        font: inherit;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        margin: 0 0 2rem;
+      }
+      .mission p {
+        font:
+          700 clamp(38px, 5.8vw, 135px)/1.01 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.065em;
+        max-width: 24em;
+        text-wrap: balance;
+        margin: 0;
+      }
+      .mission strong {
+        color: #123ef2;
+        font-weight: inherit;
+      }
+      .strategies {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-top: 2px solid;
+        padding: clamp(36px, 6svh, 95px) 0;
+      }
+      .strategies article {
+        padding-right: 4vw;
+      }
+      .strategies article + article {
+        border-left: 1px solid;
+        padding: 0 0 0 4vw;
+      }
+      .strategies h2 {
+        font:
+          700 clamp(23px, 2.25vw, 58px)/1.07 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.055em;
+        margin: 0 0 1.2rem;
+        text-wrap: balance;
+      }
+      .strategies p {
+        font:
+          400 clamp(17px, 1.4vw, 30px)/1.42 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.022em;
+        max-width: 46ch;
+        margin: 0;
+        text-wrap: pretty;
+      }
+      @media (max-width: 800px) {
+        .strategies {
+          grid-template-columns: 1fr;
+          gap: 32px;
+        }
+        .strategies article {
+          padding: 0;
+        }
+        .strategies article + article {
+          border: 0;
+          border-top: 1px solid;
+          padding: 32px 0 0;
+        }
+      }
+      footer {
+        border-top: 2px solid;
+        padding: clamp(34px, 4vw, 68px) 0 24px;
+        display: grid;
+        grid-template-columns: 44% 24% 32%;
+        row-gap: clamp(30px, 4vw, 60px);
+        font-size: 12px;
+      }
+      footer svg { display: block; width: min(88%, 410px); height: auto; }
+      footer a, footer .city {
+        font: 16px/1.4 Arial, sans-serif;
+        letter-spacing: -.02em;
+      }
+      footer h3 { font: inherit; letter-spacing: .09em; margin: 4px 0 14px; color: #123ef2; }
+      footer a, footer .city { display: block; width: fit-content; padding: 5px 0; color: inherit; text-decoration: none; }
+      footer a:hover, footer a:focus-visible { color: #123ef2; text-decoration: underline; }
+      .foot-base { border-top: 1px solid; grid-column: 1 / -1; display: flex; justify-content: space-between; padding-top: 16px; }
+      .foot-base a { font: inherit; letter-spacing: .045em; color: #123ef2; }
+      @media (max-width: 820px) {
+        footer { grid-template-columns: 40% 60%; }
+        .foot-brand { grid-column: 1 / -1; }
+        footer svg { width: min(100%, 320px); }
+      }
+      @media (max-width: 480px) {
+        footer { grid-template-columns: 1fr; }
+        footer h3 { margin-bottom: 6px; }
+      }
+      a {
+        color: #123ef2;
+        text-underline-offset: 4px;
+      }
+      .careers {
+        border-top: 2px solid;
+        padding: clamp(52px, 9svh, 130px) 0;
+        display: grid;
+        grid-template-columns: 40% 1fr;
+        gap: 4vw;
+      }
+      .careers h2 {
+        font:
+          700 clamp(48px, 6vw, 134px)/1 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.07em;
+        margin: 0 0 1.4rem;
+      }
+      .careers p {
+        font:
+          400 clamp(17px, 1.4vw, 30px)/1.4 Arial,
+          Helvetica,
+          sans-serif;
+        letter-spacing: -0.02em;
+        margin: 0;
+        max-width: 34ch;
+      }
+      .interests h3 {
+        font: inherit;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin: 0 0 16px;
+      }
+      .interests ul {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 24px;
+      }
+      .interests li {
+        border-top: 1px solid;
+        padding: 16px 0;
+        font:
+          500 clamp(19px, 1.8vw, 32px)/1.2 Arial,
+          sans-serif;
+        letter-spacing: -0.035em;
+      }
+      .interests li:last-child {
+        border-bottom: 1px solid;
+      }
+      .join {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px;
+        background: #123ef2;
+        color: white;
+        font:
+          700 17px Arial,
+          sans-serif;
+        text-decoration: none;
+        letter-spacing: -0.02em;
+      }
+      .join:hover,
+      .join:focus-visible {
+        background: #121212;
+      }
+      .careers h2 span {
+        color: #123ef2;
+      }
+      .careers > * {
+        min-width: 0;
+      }
+      @media (max-width: 800px) {
+        .careers {
+          grid-template-columns: 1fr;
+          gap: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="landing" id="top">
+      <header>
+        <svg
+          aria-label="Marcove"
+          width="64"
+          height="40"
+          viewBox="0 0 64 40"
+          fill="#123ef2"
+        >
+          <path
+            d="M0 39V14L15 1v38zm19 0V14L34 1v38zm19 0V14L53 1v38z"
+            transform="skewX(-12) translate(9 0)"
+          />
+        </svg>
+        <aside>
+          <span><i></i>SAN DIEGO, CA</span>
+        </aside>
+      </header>
+      <main>
+        <h1>Marcove Capital</h1>
+        <p>We’re a quantitative trading firm focused on prediction markets.</p>
+        <figure aria-hidden="true"><canvas></canvas></figure>
+      </main>
+    </div>
+    <section class="mission" aria-labelledby="mission">
+      <h2 id="mission">Our mission</h2>
+      <p>
+        We seek to generate <strong>substantial absolute returns</strong> for
+        our investors by identifying mispriced opportunities in prediction
+        markets.
+      </p>
+    </section>
+    <section id="strategies" class="strategies" aria-label="Trading strategies">
+      <article>
+        <h2>Arbitrage</h2>
+        <p>
+          We look for pricing discrepancies across related contracts. By
+          combining positions whose payouts offset one another, we seek to
+          capture a profitable position regardless of the event’s outcome.
+        </p>
+      </article>
+      <article>
+        <h2>High-Conviction Directional Trading</h2>
+        <p>
+          We use proprietary signals to estimate the probability of an event.
+          When our estimates diverge materially from market prices, we take
+          directional positions in the outcomes we believe the market has
+          mispriced.
+        </p>
+      </article>
+    </section>
+    <section class="careers" aria-labelledby="careers">
+      <div>
+        <h2 id="careers">Join our<br /><span>talent network</span></h2>
+        <p>
+          Share your interests so we can contact you about future opportunities.
+        </p>
+      </div>
+      <div class="interests">
+        <h3>Areas of interest</h3>
+        <ul>
+          <li>Quantitative Researcher</li>
+          <li>Quantitative Researcher Intern</li>
+          <li>Investor Relations Lead</li>
+          <li>Business Development Associate</li>
+        </ul>
+        <a
+          class="join"
+          href="https://docs.google.com/forms/d/e/1FAIpQLSeYnQ-sFXGLC7iZK6Ce8aF4zdskZXcAC8ZSQAtWPqXqvbkd1A/viewform?usp=header"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Join our talent network <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </section>
+    <footer>
+      <div class="foot-brand">
+        <svg role="img" aria-label="Marcove Capital" xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 1063 332"><title>Marcove Capital</title><path fill="#123ef2" d="M4.617 253.500 L39.157 91.000 L154.618 6.500 L102.117 253.500 ZM128.117 253.500 L162.657 91.000 L278.118 6.500 L225.617 253.500 ZM251.617 253.500 L286.157 91.000 L401.618 6.500 L349.117 253.500 Z"/><path fill="#121212" d="M454.000 119.000 L454.000 4.469 L488.609 4.469 L509.391 82.594 L529.938 4.469 L564.625 4.469 L564.625 119.000 L543.141 119.000 L543.141 28.844 L520.406 119.000 L498.141 119.000 L475.484 28.844 L475.484 119.000 ZM594.644 61.344 L574.722 57.750 Q578.081 45.719 586.284 39.938 Q594.487 34.156 610.659 34.156 Q625.347 34.156 632.534 37.633 Q639.722 41.109 642.652 46.461 Q645.581 51.812 645.581 66.109 L645.347 91.734 Q645.347 102.672 646.402 107.867 Q647.456 113.062 650.347 119.000 L628.628 119.000 Q627.769 116.812 626.519 112.516 Q625.972 110.562 625.737 109.938 Q620.112 115.406 613.706 118.141 Q607.300 120.875 600.034 120.875 Q587.222 120.875 579.839 113.922 Q572.456 106.969 572.456 96.344 Q572.456 89.312 575.816 83.805 Q579.175 78.297 585.230 75.367 Q591.284 72.438 602.691 70.250 Q618.081 67.359 624.019 64.859 L624.019 62.672 Q624.019 56.344 620.894 53.648 Q617.769 50.953 609.097 50.953 Q603.237 50.953 599.956 53.258 Q596.675 55.562 594.644 61.344 ZM624.019 79.156 Q619.800 80.562 610.659 82.516 Q601.519 84.469 598.706 86.344 Q594.409 89.391 594.409 94.078 Q594.409 98.688 597.847 102.047 Q601.284 105.406 606.597 105.406 Q612.534 105.406 617.925 101.500 Q621.909 98.531 623.159 94.234 Q624.019 91.422 624.019 83.531 ZM679.038 119.000 L657.084 119.000 L657.084 36.031 L677.475 36.031 L677.475 47.828 Q682.709 39.469 686.889 36.812 Q691.069 34.156 696.381 34.156 Q703.881 34.156 710.834 38.297 L704.038 57.438 Q698.491 53.844 693.725 53.844 Q689.116 53.844 685.913 56.383 Q682.709 58.922 680.873 65.562 Q679.038 72.203 679.038 93.375 ZM783.431 60.562 L761.791 64.469 Q760.697 57.984 756.830 54.703 Q752.962 51.422 746.791 51.422 Q738.587 51.422 733.705 57.086 Q728.822 62.750 728.822 76.031 Q728.822 90.797 733.783 96.891 Q738.744 102.984 747.103 102.984 Q753.353 102.984 757.337 99.430 Q761.322 95.875 762.962 87.203 L784.525 90.875 Q781.166 105.719 771.634 113.297 Q762.103 120.875 746.087 120.875 Q727.884 120.875 717.064 109.391 Q706.244 97.906 706.244 77.594 Q706.244 57.047 717.103 45.602 Q727.962 34.156 746.478 34.156 Q761.634 34.156 770.580 40.680 Q779.525 47.203 783.431 60.562 ZM785.794 76.344 Q785.794 65.406 791.184 55.172 Q796.575 44.938 806.458 39.547 Q816.341 34.156 828.528 34.156 Q847.356 34.156 859.388 46.383 Q871.419 58.609 871.419 77.281 Q871.419 96.109 859.270 108.492 Q847.122 120.875 828.684 120.875 Q817.278 120.875 806.927 115.719 Q796.575 110.562 791.184 100.602 Q785.794 90.641 785.794 76.344 ZM808.294 77.516 Q808.294 89.859 814.153 96.422 Q820.013 102.984 828.606 102.984 Q837.200 102.984 843.020 96.422 Q848.841 89.859 848.841 77.359 Q848.841 65.172 843.020 58.609 Q837.200 52.047 828.606 52.047 Q820.013 52.047 814.153 58.609 Q808.294 65.172 808.294 77.516 ZM902.219 119.000 L868.781 36.031 L891.828 36.031 L907.453 78.375 L911.984 92.516 Q913.781 87.125 914.250 85.406 Q915.344 81.891 916.594 78.375 L932.375 36.031 L954.953 36.031 L921.984 119.000 ZM1007.237 92.594 L1029.112 96.266 Q1024.894 108.297 1015.792 114.586 Q1006.691 120.875 993.019 120.875 Q971.378 120.875 960.987 106.734 Q952.784 95.406 952.784 78.141 Q952.784 57.516 963.566 45.836 Q974.347 34.156 990.831 34.156 Q1009.347 34.156 1020.050 46.383 Q1030.753 58.609 1030.284 83.844 L975.284 83.844 Q975.519 93.609 980.597 99.039 Q985.675 104.469 993.253 104.469 Q998.409 104.469 1001.925 101.656 Q1005.441 98.844 1007.237 92.594 ZM1008.487 70.406 Q1008.253 60.875 1003.566 55.914 Q998.878 50.953 992.159 50.953 Q984.972 50.953 980.284 56.188 Q975.597 61.422 975.675 70.406 ZM531.344 215.891 L553.766 223.000 Q548.609 241.750 536.617 250.852 Q524.625 259.953 506.188 259.953 Q483.375 259.953 468.688 244.367 Q454.000 228.781 454.000 201.750 Q454.000 173.156 468.766 157.336 Q483.531 141.516 507.594 141.516 Q528.609 141.516 541.734 153.938 Q549.547 161.281 553.453 175.031 L530.562 180.500 Q528.531 171.594 522.086 166.438 Q515.641 161.281 506.422 161.281 Q493.688 161.281 485.758 170.422 Q477.828 179.562 477.828 200.031 Q477.828 221.750 485.641 230.969 Q493.453 240.188 505.953 240.188 Q515.172 240.188 521.812 234.328 Q528.453 228.469 531.344 215.891 ZM580.659 200.344 L560.737 196.750 Q564.097 184.719 572.300 178.938 Q580.503 173.156 596.675 173.156 Q611.362 173.156 618.550 176.633 Q625.737 180.109 628.667 185.461 Q631.597 190.812 631.597 205.109 L631.362 230.734 Q631.362 241.672 632.417 246.867 Q633.472 252.062 636.362 258.000 L614.644 258.000 Q613.784 255.812 612.534 251.516 Q611.987 249.562 611.753 248.938 Q606.128 254.406 599.722 257.141 Q593.316 259.875 586.050 259.875 Q573.237 259.875 565.855 252.922 Q558.472 245.969 558.472 235.344 Q558.472 228.312 561.831 222.805 Q565.191 217.297 571.245 214.367 Q577.300 211.438 588.706 209.250 Q604.097 206.359 610.034 203.859 L610.034 201.672 Q610.034 195.344 606.909 192.648 Q603.784 189.953 595.112 189.953 Q589.253 189.953 585.972 192.258 Q582.691 194.562 580.659 200.344 ZM610.034 218.156 Q605.816 219.562 596.675 221.516 Q587.534 223.469 584.722 225.344 Q580.425 228.391 580.425 233.078 Q580.425 237.688 583.862 241.047 Q587.300 244.406 592.612 244.406 Q598.550 244.406 603.941 240.500 Q607.925 237.531 609.175 233.234 Q610.034 230.422 610.034 222.531 ZM643.413 175.031 L663.881 175.031 L663.881 187.219 Q667.866 180.969 674.663 177.062 Q681.459 173.156 689.741 173.156 Q704.194 173.156 714.272 184.484 Q724.350 195.812 724.350 216.047 Q724.350 236.828 714.194 248.352 Q704.038 259.875 689.584 259.875 Q682.709 259.875 677.123 257.141 Q671.538 254.406 665.366 247.766 L665.366 289.562 L643.413 289.562 ZM665.131 215.109 Q665.131 229.094 670.678 235.773 Q676.225 242.453 684.194 242.453 Q691.850 242.453 696.928 236.320 Q702.006 230.188 702.006 216.203 Q702.006 203.156 696.772 196.828 Q691.538 190.500 683.803 190.500 Q675.756 190.500 670.444 196.711 Q665.131 202.922 665.131 215.109 ZM732.572 163.781 L732.572 143.469 L754.525 143.469 L754.525 163.781 ZM732.572 258.000 L732.572 175.031 L754.525 175.031 L754.525 258.000 ZM805.872 175.031 L805.872 192.531 L790.872 192.531 L790.872 225.969 Q790.872 236.125 791.302 237.805 Q791.731 239.484 793.255 240.578 Q794.778 241.672 796.966 241.672 Q800.013 241.672 805.794 239.562 L807.669 256.594 Q800.013 259.875 790.325 259.875 Q784.388 259.875 779.622 257.883 Q774.856 255.891 772.630 252.727 Q770.403 249.562 769.544 244.172 Q768.841 240.344 768.841 228.703 L768.841 192.531 L758.763 192.531 L758.763 175.031 L768.841 175.031 L768.841 158.547 L790.872 145.734 L790.872 175.031 ZM828.312 200.344 L808.391 196.750 Q811.750 184.719 819.953 178.938 Q828.156 173.156 844.328 173.156 Q859.016 173.156 866.203 176.633 Q873.391 180.109 876.320 185.461 Q879.250 190.812 879.250 205.109 L879.016 230.734 Q879.016 241.672 880.070 246.867 Q881.125 252.062 884.016 258.000 L862.297 258.000 Q861.438 255.812 860.188 251.516 Q859.641 249.562 859.406 248.938 Q853.781 254.406 847.375 257.141 Q840.969 259.875 833.703 259.875 Q820.891 259.875 813.508 252.922 Q806.125 245.969 806.125 235.344 Q806.125 228.312 809.484 222.805 Q812.844 217.297 818.898 214.367 Q824.953 211.438 836.359 209.250 Q851.750 206.359 857.688 203.859 L857.688 201.672 Q857.688 195.344 854.562 192.648 Q851.438 189.953 842.766 189.953 Q836.906 189.953 833.625 192.258 Q830.344 194.562 828.312 200.344 ZM857.688 218.156 Q853.469 219.562 844.328 221.516 Q835.188 223.469 832.375 225.344 Q828.078 228.391 828.078 233.078 Q828.078 237.688 831.516 241.047 Q834.953 244.406 840.266 244.406 Q846.203 244.406 851.594 240.500 Q855.578 237.531 856.828 233.234 Q857.688 230.422 857.688 222.531 ZM891.691 258.000 L891.691 143.469 L913.644 143.469 L913.644 258.000 Z"/></svg>
+      </div>
+      <nav aria-label="Footer">
+        <h3>THE FIRM</h3>
+        <a href="#mission">Our mission</a>
+        <a href="#strategies">Trading strategies</a>
+        <a href="#careers">Careers</a>
+      </nav>
+      <div>
+        <h3>CONTACT</h3>
+        <span class="city">San Diego, California</span>
+        <a href="mailto:marcovecapital@gmail.com">marcovecapital@gmail.com</a>
+      </div>
+      <div class="foot-base">
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeYnQ-sFXGLC7iZK6Ce8aF4zdskZXcAC8ZSQAtWPqXqvbkd1A/viewform?usp=header" target="_blank" rel="noopener noreferrer">JOIN OUR TALENT NETWORK ↗</a>
+        <a href="#top">BACK TO TOP ↑</a>
+      </div>
+    </footer>
+    <script>
+      const c = document.querySelector("canvas"),
+        ctx = c.getContext("2d");
+      function draw() {
+        const w = c.clientWidth,
+          h = c.clientHeight,
+          d = Math.min(devicePixelRatio, 3);
+        c.width = w * d;
+        c.height = h * d;
+        ctx.scale(d, d);
+        ctx.fillStyle = "#f7f6f1";
+        ctx.strokeStyle = "#123ef2";
+        ctx.lineWidth = 1.45;
+        const n = Math.ceil(h / 4.6);
+        for (let j = 0; j <= n; j++) {
+          const t = j / n;
+          ctx.beginPath();
+          for (let x = -2; x < w + 3; x++) {
+            let u = x / w,
+              s = u + 0.36 * t;
+            let peak = Math.exp(-((s - 0.77) ** 2) / 0.034);
+            let y =
+              0.44 +
+              0.65 * t -
+              0.39 * peak +
+              0.085 * Math.sin(9 * s - 5 * t) +
+              0.045 * Math.cos(17 * u + 6 * t) +
+              0.021 * Math.sin(30 * s - 14 * t);
+            ctx.lineTo(x, h * y);
+          }
+          ctx.lineTo(w + 3, h * 2);
+          ctx.lineTo(-2, h * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+      new ResizeObserver(draw).observe(c);
+    </script>
+  </body>
+</html>
